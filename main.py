@@ -26,8 +26,54 @@ sells, so it holds the whole window's losers. The launch gate is the
 filter that matters; the trailing stop is the second filter, keeping the
 coins that keep climbing and cutting the ones that roll over. Stake size
 is small against the 10 SOL paper capital, keeping drawdown far under
-the 50% guardrail, while the 6 SOL floor and five-slot window aim to
-clear the 20-coin guardrail inside six hours.
+the 50% guardrail, while the 7 SOL floor and two-slot window still
+cleared the 20-coin guardrail many times over on the dev window
+(101 coins traded).
+
+How each constant was chosen (all values were swept on the dev window
+only; the final window is fresh data, so these are priors, not fits):
+
+- ENTRY_MAX_AGE = 2 slots. The single most decisive filter: a 5-slot
+  window (v1) lost 0.742 SOL buying faded crowds, 4 slots (v2) still
+  lost, 2 slots (v4) turned the same exits profitable. Momentum here
+  is a first-seconds phenomenon; late entries mostly pay the spread.
+- RESERVE_MIN = 7 SOL, RESERVE_MAX = 30 SOL. Below ~7 SOL of real
+  reserves there is no crowd yet, just the creator and maybe a bundle;
+  above 30 SOL the easy part of the curve is gone. Tightening to
+  10-25 SOL changed nothing on dev (identical trades): the age gate,
+  not the reserve band, is doing the selecting.
+- MIN_STRANGERS = 5 distinct non-creator buyers. Reserve size alone
+  can be faked by one wallet; five separate buyers cannot be one
+  bundle as cheaply. Four strangers (v1) admitted too many duds.
+- CREATOR_BUY_MAX = 1 SOL and creator-never-sold. A creator who loads
+  up in the create slot, or who has already sold, is exiting into the
+  crowd the bot would be joining; both are skip signals, and a creator
+  sale after entry is an immediate exit for the same reason.
+- SELL_SHARE_MAX_BPS = 30%. If others have already sold more than 30%
+  of what others bought, distribution has started before the bot gets
+  in; the remaining buyers are the exit liquidity.
+- RUNUP_MAX_BPS = 4.0x the create price. Past 4x, the +30% take-profit
+  needs a further leg that rarely comes before the 10-slot time stop,
+  while the -10% stop is one ordinary pullback away.
+- STAKE = 0.10 SOL, STAKE_MIN = 0.02 SOL, sized at 90% of the harness
+  cap. 0.10 SOL is 1% of the 10 SOL paper capital: ~100 trades fit the
+  window, drawdown stayed at 3.4% (guardrail 50%), each round trip is
+  far above the 0.01 SOL floor. The 90% sizing leaves headroom because
+  the cap is enforced at execution, after a latency; a full-cap order
+  can be rejected if reserves dip meanwhile, yet still pays the fee.
+- PROFIT_BPS = +30%, LOSS_BPS = -10%. Asymmetric on purpose: winners
+  gap up fast, losers bleed. +25% sold winners too early (+0.016 SOL),
+  +35% gave a little back (+0.093), +30% was best (+0.094); the gaps
+  are small and may be noise, so +30% is the middle of the tested
+  range, not a sharp optimum. -10% survives one pullback, yet three
+  losses cost only one win.
+- HOLD_MAX_SLOTS = 10. These launches resolve in slots, not minutes;
+  a position that has done nothing in 10 slots is dead capital and a
+  slot another launch could use (max open positions is capped).
+  Holding 20 slots (v1) rode losers down; 12 (v2) was still too long.
+- TRAIL_BPS is set so the trailing stop can never trigger. A 15%
+  giveback trail was the v2 exit and it cut winners on their first
+  pullback, which on this tape is normal noise, not a top.
 
 Determinism: pure integer (lamport) arithmetic, insertion-ordered dicts
 only, no clock, no randomness, no environment reads, no file I/O. The

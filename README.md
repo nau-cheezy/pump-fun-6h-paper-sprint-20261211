@@ -38,6 +38,25 @@ is small against the paper capital, keeping drawdown far under the 50%
 guardrail, while the 7 SOL floor and two-slot window aim to clear the
 20-coin guardrail inside six hours.
 
+**Parameter notes.** The two-slot entry window is the decisive filter:
+a 5-slot window lost −0.742 SOL buying crowds that had already faded,
+4 slots still lost, 2 slots turned the same exits profitable. The
+7–30 SOL reserve band marks "a real crowd, but the easy part of the
+curve is not gone yet" — tightening it to 10–25 SOL changed no trade
+on dev, confirming the age gate does the selecting. Five distinct
+strangers cannot be one bundle as cheaply as one big wallet can fake
+reserve size. A creator who buys more than 1 SOL in the create slot,
+or who has sold at all, is exiting into the crowd; sells by others
+above 30% of buys mean distribution has already started; past a 4.0x
+runup the +30% target needs a further leg that rarely arrives before
+the time stop. The 0.10 SOL stake is 1% of the paper capital, so ~100
+trades fit the window at 3.4% drawdown. Exits are asymmetric because
+winners gap up fast and losers bleed: +25% take-profit sold winners
+too early (+0.016 SOL), +35% gave a little back (+0.093), +30% was
+best (+0.094) — small gaps that may be noise, so +30% is kept as the
+middle of the tested range. The 10-slot time stop frees the capped
+position slots from launches that have already resolved.
+
 A trailing stop was tried and dropped: on the dev window a 15% giveback
 trail cut winners early (v2: −0.049 SOL vs +0.091 SOL with fixed exits),
 so the trail stays off. A looser gate was tried too (6–50 SOL reserves,
